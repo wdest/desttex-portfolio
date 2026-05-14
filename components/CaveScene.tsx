@@ -51,11 +51,8 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
         {/* ─── Central Terminal / Desk ─── */}
         <CentralDesk />
 
-        {/* ─── Interactive Doors / Figures (Carousel) ─── */}
-        <group 
-          position={[0, 0, -8]} 
-          rotation={[0, Math.max(0, scrollProgress - 1) * Math.PI * 0.8, 0]}
-        >
+        {/* ─── Interactive Doors / Figures ─── */}
+        <group position={[0, 0, -8]}>
           {doors.map((door, i) => {
             // Tighter semi-circle arrangement so they all fit on screen
             const total = doors.length;

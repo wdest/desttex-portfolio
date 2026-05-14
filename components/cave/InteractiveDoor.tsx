@@ -18,11 +18,59 @@ interface InteractiveDoorProps {
 
 // Sub-component to load GLB models safely
 import { useGLTF } from "@react-three/drei";
+import React, { Component, ReactNode } from "react";
+
+class ModelErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { hasError: boolean }> {
+  constructor(props: any) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return this.props.fallback;
+    return this.props.children;
+  }
+}
+
+import { useMemo } from "react";
+
 function CustomModel({ url }: { url: string }) {
   const { scene } = useGLTF(url);
-  // Clone to allow multiple instances of the same model without conflict
-  const clonedScene = scene.clone();
-  return <primitive object={clonedScene} scale={0.5} position={[0, -1, 0]} />;
+  
+  const { clonedScene, scale, offsetY } = useMemo(() => {
+    // Clone to allow multiple instances of the same model without conflict
+    const clone = scene.clone();
+    
+    // Calculate the bounding box of the original model
+    const box = new THREE.Box3().setFromObject(clone);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    
+    // Auto-scale: target height is 3 units
+    const targetHeight = 3.0;
+    const s = size.y > 0 ? targetHeight / size.y : 1;
+    
+    // Auto-center: adjust position so model is centered on X and Z
+    // and its bottom rests exactly at Y = 0
+    clone.position.x = -center.x;
+    clone.position.y = -box.min.y;
+    clone.position.z = -center.z;
+    
+    // Since we scale the group by 's', the bottom of the group will be at 0.
+    // However, the default door geometry is positioned at [0, 0, 0] and has a height of 3.
+    // A boxGeometry is centered at its origin. So its bottom is at -1.5.
+    // To match the exact vertical placement of the default door (which hangs between y= -1.5 and y= 1.5),
+    // we should shift our group down by 1.5.
+    return { clonedScene: clone, scale: s, offsetY: -1.5 };
+  }, [scene]);
+
+  return (
+    <group scale={scale} position={[0, offsetY, 0]}>
+      <primitive object={clonedScene} />
+    </group>
+  );
 }
 
 /**
@@ -166,7 +214,9 @@ export default function InteractiveDoor({
           castShadow
         >
           {model_url && model_url.trim() !== "" ? (
-            <CustomModel url={model_url} />
+            <ModelErrorBoundary fallback={renderCustomGeometry()}>
+              <CustomModel url={model_url} />
+            </ModelErrorBoundary>
           ) : isDoor ? (
             <boxGeometry args={[2, 3, 0.04]} />
           ) : (
