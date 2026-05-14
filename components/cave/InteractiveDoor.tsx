@@ -1,0 +1,229 @@
+"use client";
+
+import { useRef, useState, useCallback } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text } from "@react-three/drei";
+import * as THREE from "three";
+
+interface InteractiveDoorProps {
+  position: [number, number, number];
+  rotation: [number, number, number];
+  label: string;
+  color: string;
+  doorIndex: number;
+  url?: string;
+}
+
+/**
+ * Interactive door embedded in cave walls.
+ * - Hover: door opens slightly, light emits from crack, label appears
+ * - Click: camera zooms into the door (transition effect)
+ */
+export default function InteractiveDoor({
+  position,
+  rotation,
+  label,
+  color,
+  doorIndex,
+  url,
+}: InteractiveDoorProps) {
+  const groupRef = useRef<THREE.Group>(null);
+  const doorRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.PointLight>(null);
+  const [hovered, setHovered] = useState(false);
+  const [clicked, setClicked] = useState(false);
+
+  /* Door opening angle */
+  const doorAngle = useRef(0);
+  /* Glow intensity */
+  const glowIntensity = useRef(0);
+
+  const handlePointerEnter = useCallback(() => {
+    setHovered(true);
+    document.body.style.cursor = "pointer";
+  }, []);
+
+  const handlePointerLeave = useCallback(() => {
+    setHovered(false);
+    document.body.style.cursor = "default";
+  }, []);
+
+  const handleClick = useCallback(() => {
+    setClicked(true);
+    console.log(`Door clicked: ${label}, navigating to ${url}`);
+    
+    // Zoom transition simulation
+    setTimeout(() => {
+      setClicked(false);
+      if (url) {
+        window.location.href = url;
+      }
+    }, 1000);
+  }, [label, url]);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+
+    /* Smoothly open/close door on hover */
+    const targetAngle = hovered ? -0.4 : 0;
+    doorAngle.current += (targetAngle - doorAngle.current) * 0.06;
+    if (doorRef.current) {
+      doorRef.current.rotation.y = doorAngle.current;
+    }
+
+    /* Glow intensity */
+    const targetGlow = hovered ? 3 : 0.3;
+    glowIntensity.current += (targetGlow - glowIntensity.current) * 0.08;
+    if (glowRef.current) {
+      glowRef.current.intensity =
+        glowIntensity.current + Math.sin(t * 2) * 0.3;
+    }
+  });
+
+  /* Door accent colors per type */
+  const accentMaterial = (
+    <meshStandardMaterial
+      color={color}
+      emissive={color}
+      emissiveIntensity={0.3}
+      roughness={0.3}
+      metalness={0.7}
+    />
+  );
+
+  return (
+    <group ref={groupRef} position={position} rotation={rotation}>
+      {/* ─── Door Frame ─── */}
+      {/* Left frame */}
+      <mesh position={[-1.05, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 3, 16]} />
+        <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
+      </mesh>
+      {/* Right frame */}
+      <mesh position={[1.05, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.08, 0.08, 3, 16]} />
+        <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
+      </mesh>
+      {/* Top frame */}
+      <mesh position={[0, 1.55, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.08, 0.08, 2.26, 16]} />
+        <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
+      </mesh>
+
+      {/* ─── Accent line on top ─── */}
+      <mesh position={[0, 1.62, 0.05]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.02, 0.02, 2, 16]} />
+        {accentMaterial}
+      </mesh>
+
+      {/* ─── Door Panel (hinged from left edge) ─── */}
+      <group position={[-1, 0, 0]}>
+        <mesh
+          ref={doorRef}
+          position={[1, 0, 0]}
+          onPointerEnter={handlePointerEnter}
+          onPointerLeave={handlePointerLeave}
+          onClick={handleClick}
+          castShadow
+        >
+          <boxGeometry args={[2, 3, 0.04]} />
+          <meshStandardMaterial
+            color="#1c2235"
+            roughness={0.2}
+            metalness={0.9}
+            transparent
+            opacity={0.95}
+          />
+        </mesh>
+      </group>
+
+      {/* ─── Light Behind Door ─── */}
+      <pointLight
+        ref={glowRef}
+        position={[0, 0.5, -0.5]}
+        color={color}
+        intensity={0.3}
+        distance={5}
+        decay={2}
+      />
+
+      {/* ─── Floor Light Spill ─── */}
+      <mesh
+        position={[0, -1.49, 0.3]}
+        rotation={[-Math.PI / 2, 0, 0]}
+      >
+        <planeGeometry args={[2.5, 1.5]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={hovered ? 0.08 : 0.02}
+        />
+      </mesh>
+
+      {/* ─── Door Label (3D Text) ─── */}
+      <Text
+        position={[0, 2, 0.2]}
+        fontSize={0.15}
+        color={color}
+        anchorX="center"
+        anchorY="middle"
+        letterSpacing={0.15}
+        fillOpacity={hovered ? 1 : 0}
+      >
+        {label.toUpperCase()}
+      </Text>
+
+      {/* ─── Decorative Elements Based on Door Type ─── */}
+      {doorIndex === 0 && (
+        /* Education: Floating formula symbols */
+        <>
+          {["∑", "∫", "π", "Δ"].map((sym, i) => (
+            <Text
+              key={`sym-${i}`}
+              position={[
+                -0.8 + i * 0.5,
+                2.3 + Math.sin(i * 1.5) * 0.2,
+                0.3,
+              ]}
+              fontSize={0.12}
+              color="#00f0ff"
+              anchorX="center"
+              anchorY="middle"
+              fillOpacity={0.3}
+            >
+              {sym}
+            </Text>
+          ))}
+        </>
+      )}
+
+      {doorIndex === 1 && (
+        /* Real Estate: Warm light strips */
+        <>
+          {[0.3, 0.8, 1.3].map((y, i) => (
+            <mesh key={`strip-${i}`} position={[1.1, y - 0.5, 0]}>
+              <boxGeometry args={[0.02, 0.3, 0.02]} />
+              <meshBasicMaterial color="#ff6b35" transparent opacity={0.5} />
+            </mesh>
+          ))}
+        </>
+      )}
+
+      {doorIndex === 2 && (
+        /* Video Lab: RGB strips */
+        <>
+          {[
+            { pos: [-1.1, 0, 0] as [number, number, number], c: "#ff0040" },
+            { pos: [-1.1, 0.5, 0] as [number, number, number], c: "#00ff80" },
+            { pos: [-1.1, 1, 0] as [number, number, number], c: "#0080ff" },
+          ].map((strip, i) => (
+            <mesh key={`rgb-${i}`} position={strip.pos}>
+              <boxGeometry args={[0.02, 0.3, 0.02]} />
+              <meshBasicMaterial color={strip.c} transparent opacity={0.6} />
+            </mesh>
+          ))}
+        </>
+      )}
+    </group>
+  );
+}

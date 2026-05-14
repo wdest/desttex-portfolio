@@ -1,0 +1,297 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════
+   DESTTEX.COM — Cyber-Cave Design System
+   ═══════════════════════════════════════════ */
+
+@theme {
+  --color-cave-dark: #0f131e;
+  --color-cave-surface: #181d2c;
+  --color-cave-stone: #202638;
+  --color-cave-rock: #2d354a;
+  --color-neon-cyan: #00f0ff;
+  --color-neon-blue: #4d7cff;
+  --color-neon-purple: #a855f7;
+  --color-neon-magenta: #ff00aa;
+  --color-neon-warm: #ff6b35;
+  --color-glass-white: rgba(255, 255, 255, 0.05);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-text-primary: #f0f2f5;
+  --color-text-secondary: #9aa2b8;
+  --color-text-dim: #64708c;
+
+  --font-display: "Orbitron", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* ─── Base Reset ─── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-cave-dark);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Custom Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-neon-cyan);
+  border-radius: 999px;
+  opacity: 0.5;
+}
+
+/* ─── Canvas Container ─── */
+.canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* ─── Overlay UI ─── */
+.overlay-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.overlay-ui > * {
+  pointer-events: auto;
+}
+
+/* ─── Glass Card ─── */
+.glass-card {
+  background: rgba(10, 10, 15, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--color-glass-border);
+  border-radius: 16px;
+}
+
+/* ─── Neon Glow Text ─── */
+.neon-text {
+  font-family: var(--font-display);
+  color: var(--color-neon-cyan);
+  text-shadow:
+    0 0 7px var(--color-neon-cyan),
+    0 0 20px rgba(0, 240, 255, 0.4),
+    0 0 40px rgba(0, 240, 255, 0.2);
+}
+
+.neon-text-purple {
+  font-family: var(--font-display);
+  color: var(--color-neon-purple);
+  text-shadow:
+    0 0 7px var(--color-neon-purple),
+    0 0 20px rgba(168, 85, 247, 0.4),
+    0 0 40px rgba(168, 85, 247, 0.2);
+}
+
+/* ─── Loading Screen ─── */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-cave-dark);
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.loading-screen.loaded {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loading-bar-track {
+  width: 240px;
+  height: 2px;
+  background: var(--color-cave-rock);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 24px;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-neon-cyan), var(--color-neon-purple));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 12px var(--color-neon-cyan);
+}
+
+/* ─── Scroll Indicator ─── */
+.scroll-indicator {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: pulse-float 2s ease-in-out infinite;
+}
+
+.scroll-indicator span {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.scroll-chevron {
+  width: 20px;
+  height: 20px;
+  border-right: 1.5px solid var(--color-neon-cyan);
+  border-bottom: 1.5px solid var(--color-neon-cyan);
+  transform: rotate(45deg);
+  opacity: 0.6;
+  animation: chevron-bounce 2s ease-in-out infinite;
+}
+
+@keyframes pulse-float {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+}
+
+@keyframes chevron-bounce {
+  0%, 100% { transform: rotate(45deg) translateY(0); opacity: 0.3; }
+  50% { transform: rotate(45deg) translateY(4px); opacity: 0.8; }
+}
+
+/* ─── HUD Elements ─── */
+.hud-corner {
+  position: fixed;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-text-dim);
+  letter-spacing: 1px;
+  z-index: 20;
+}
+
+.hud-top-left {
+  top: 24px;
+  left: 24px;
+}
+
+.hud-top-right {
+  top: 24px;
+  right: 24px;
+}
+
+.hud-bottom-right {
+  bottom: 24px;
+  right: 24px;
+}
+
+/* ─── Door Label ─── */
+.door-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.door-label.visible {
+  opacity: 1;
+}
+
+.door-label-inner {
+  font-family: var(--font-display);
+  font-size: 14px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--color-neon-cyan);
+  text-shadow:
+    0 0 10px var(--color-neon-cyan),
+    0 0 30px rgba(0, 240, 255, 0.3);
+  white-space: nowrap;
+  padding: 12px 24px;
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 4px;
+  background: rgba(0, 240, 255, 0.03);
+  backdrop-filter: blur(8px);
+}
+
+/* ─── Scanline Overlay ─── */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.03) 2px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
+}
+
+/* ─── Section Progress ─── */
+.progress-track {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.progress-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cave-rock);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.progress-dot.active {
+  background: var(--color-neon-cyan);
+  box-shadow: 0 0 8px var(--color-neon-cyan);
+  transform: scale(1.4);
+}
+
+/* ─── Utility Animations ─── */
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.97; }
+  52% { opacity: 0.9; }
+  54% { opacity: 1; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
