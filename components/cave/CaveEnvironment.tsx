@@ -8,7 +8,11 @@ import * as THREE from "three";
  * Cave environment — procedural rock walls, floor, and ceiling
  * using primitive geometry with dark granite-style materials.
  */
-export default function CaveEnvironment() {
+interface CaveEnvironmentProps {
+  isLight?: boolean;
+}
+
+export default function CaveEnvironment({ isLight }: CaveEnvironmentProps) {
   const groupRef = useRef<THREE.Group>(null);
 
   /* Subtle cave ambient animation */
@@ -25,7 +29,7 @@ export default function CaveEnvironment() {
 
   const rockMaterial = (
     <meshStandardMaterial
-      color="#1a1a24"
+      color={isLight ? "#f1f5f9" : "#1a1a24"}
       roughness={0.95}
       metalness={0.05}
       envMapIntensity={0.1}
@@ -34,7 +38,7 @@ export default function CaveEnvironment() {
 
   const floorMaterial = (
     <meshStandardMaterial
-      color="#111118"
+      color={isLight ? "#e2e8f0" : "#111118"}
       roughness={0.9}
       metalness={0.1}
     />

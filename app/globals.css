@@ -4,21 +4,49 @@
    DESTTEX.COM — Cyber-Cave Design System
    ═══════════════════════════════════════════ */
 
+:root {
+  /* Light mode colors */
+  --c-cave-dark: #f8fafc;
+  --c-cave-surface: #ffffff;
+  --c-cave-stone: #f1f5f9;
+  --c-cave-rock: #e2e8f0;
+  --c-text-primary: #0f172a;
+  --c-text-secondary: #334155;
+  --c-text-dim: #64748b;
+  --c-glass-white: rgba(0, 0, 0, 0.03);
+  --c-glass-border: rgba(0, 0, 0, 0.08);
+}
+
+.dark {
+  /* Dark mode colors */
+  --c-cave-dark: #0f131e;
+  --c-cave-surface: #181d2c;
+  --c-cave-stone: #202638;
+  --c-cave-rock: #2d354a;
+  --c-text-primary: #f0f2f5;
+  --c-text-secondary: #9aa2b8;
+  --c-text-dim: #64708c;
+  --c-glass-white: rgba(255, 255, 255, 0.05);
+  --c-glass-border: rgba(255, 255, 255, 0.08);
+}
+
 @theme {
-  --color-cave-dark: #0f131e;
-  --color-cave-surface: #181d2c;
-  --color-cave-stone: #202638;
-  --color-cave-rock: #2d354a;
+  --color-cave-dark: var(--c-cave-dark);
+  --color-cave-surface: var(--c-cave-surface);
+  --color-cave-stone: var(--c-cave-stone);
+  --color-cave-rock: var(--c-cave-rock);
+  
   --color-neon-cyan: #00f0ff;
   --color-neon-blue: #4d7cff;
   --color-neon-purple: #a855f7;
   --color-neon-magenta: #ff00aa;
   --color-neon-warm: #ff6b35;
-  --color-glass-white: rgba(255, 255, 255, 0.05);
-  --color-glass-border: rgba(255, 255, 255, 0.08);
-  --color-text-primary: #f0f2f5;
-  --color-text-secondary: #9aa2b8;
-  --color-text-dim: #64708c;
+  
+  --color-glass-white: var(--c-glass-white);
+  --color-glass-border: var(--c-glass-border);
+  --color-text-primary: var(--c-text-primary);
+  --color-text-secondary: var(--c-text-secondary);
+  --color-text-dim: var(--c-text-dim);
 
   --font-display: "Orbitron", sans-serif;
   --font-body: "Inter", sans-serif;

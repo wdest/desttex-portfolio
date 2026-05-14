@@ -8,7 +8,11 @@ import * as THREE from "three";
  * Cinematic cave lighting — volumetric spotlights, ambient fill,
  * and pulsing neon accent lights.
  */
-export default function CaveLighting() {
+interface CaveLightingProps {
+  isLight?: boolean;
+}
+
+export default function CaveLighting({ isLight }: CaveLightingProps) {
   const spotRef1 = useRef<THREE.SpotLight>(null);
   const spotRef2 = useRef<THREE.SpotLight>(null);
   const pointRef1 = useRef<THREE.PointLight>(null);
@@ -35,7 +39,10 @@ export default function CaveLighting() {
   return (
     <>
       {/* ─── Global Ambient — softer and brighter ─── */}
-      <ambientLight intensity={0.3} color="#2c3552" />
+      <ambientLight 
+        intensity={isLight ? 0.8 : 0.3} 
+        color={isLight ? "#e2e8f0" : "#2c3552"} 
+      />
 
       {/* ─── Main overhead spot on desk area ─── */}
       <spotLight

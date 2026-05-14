@@ -13,9 +13,12 @@ import { DoorData } from "@/lib/data";
 interface CaveSceneProps {
   scrollProgress: number;
   doors: DoorData[];
+  theme?: string;
 }
 
-export default function CaveScene({ scrollProgress, doors }: CaveSceneProps) {
+export default function CaveScene({ scrollProgress, doors, theme = "dark" }: CaveSceneProps) {
+  const isLight = theme === "light";
+  const bgColor = isLight ? "#f8fafc" : "#0f131e";
   return (
     <Canvas
       gl={{
@@ -26,20 +29,20 @@ export default function CaveScene({ scrollProgress, doors }: CaveSceneProps) {
       }}
       dpr={[1, 1.5]}
       shadows
-      style={{ background: "#0f131e" }}
+      style={{ background: bgColor }}
     >
       <Suspense fallback={null}>
         {/* ─── Cinematic Rail Camera ─── */}
         <CinematicCamera scrollProgress={scrollProgress} />
 
         {/* ─── Fog for Depth ─── */}
-        <fog attach="fog" args={["#0f131e", 8, 35]} />
+        <fog attach="fog" args={[bgColor, 8, 35]} />
 
         {/* ─── Lighting Setup ─── */}
-        <CaveLighting />
+        <CaveLighting isLight={isLight} />
 
         {/* ─── Cave Walls & Floor ─── */}
-        <CaveEnvironment />
+        <CaveEnvironment isLight={isLight} />
 
         {/* ─── Central Terminal / Desk ─── */}
         <CentralDesk />

@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { fetchDoors, DoorData, defaultDoors } from "@/lib/data";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "next-themes";
 
 /* ─── Lazy-load the heavy 3D scene (no SSR) ─── */
 const CaveScene = dynamic(() => import("@/components/CaveScene"), {
@@ -15,6 +17,7 @@ export default function HomePage() {
   const [scrollY, setScrollY] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
   const [doors, setDoors] = useState<DoorData[]>(defaultDoors);
+  const { theme } = useTheme();
 
   /* Simulated loading progress */
   useEffect(() => {
@@ -117,10 +120,11 @@ export default function HomePage() {
         </span>
       </div>
 
-      <div className="hud-corner hud-top-right" style={{ opacity: loaded ? 1 : 0, transition: "opacity 1s ease 1.2s" }}>
+      <div className="hud-corner hud-top-right flex flex-col items-end gap-2" style={{ opacity: loaded ? 1 : 0, transition: "opacity 1s ease 1.2s" }}>
         <a href="/admin" style={{ color: "var(--color-text-dim)", textDecoration: "none", pointerEvents: "auto" }} className="hover:text-[#00f0ff] transition-colors">
           SYS: ONLINE
         </a>
+        <ThemeToggle />
       </div>
 
       <div className="hud-corner hud-bottom-right" style={{ opacity: loaded ? 1 : 0, transition: "opacity 1s ease 1.4s" }}>
@@ -154,7 +158,7 @@ export default function HomePage() {
 
       {/* ═══ 3D Canvas ═══ */}
       <div className="canvas-container">
-        <CaveScene scrollProgress={scrollY} doors={doors} />
+        <CaveScene scrollProgress={scrollY} doors={doors} theme={theme} />
       </div>
     </>
   );
