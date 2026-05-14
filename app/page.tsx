@@ -43,17 +43,25 @@ export default function HomePage() {
       e.preventDefault();
       setScrollY((prev) => {
         const next = Math.max(0, Math.min(prev + e.deltaY * 0.001, 1));
-        /* Determine active section based on scroll position */
-        if (next < 0.15) setActiveSection(0);
-        else if (next < 0.4) setActiveSection(1);
-        else if (next < 0.65) setActiveSection(2);
-        else if (next < 0.85) setActiveSection(3);
-        else setActiveSection(4);
+        
+        // Dynamic section calculation
+        // Total sections = 2 (Entrance, Terminal) + number of doors
+        // We use functional state update, but we need the current doors length.
+        // It's safer to use the effect dependency below if we want exact mapping,
+        // but since setScrollY runs in an effect closure, we will handle activeSection in a separate effect.
         return next;
       });
     },
     []
   );
+
+  // Determine active section based on scrollY and doors count
+  useEffect(() => {
+    const totalSections = 2 + doors.length;
+    const interval = 1.0 / totalSections;
+    const currentSection = Math.min(Math.floor(scrollY / interval), totalSections - 1);
+    setActiveSection(currentSection);
+  }, [scrollY, doors.length]);
 
   useEffect(() => {
     window.addEventListener("wheel", handleWheel, { passive: false });
@@ -140,7 +148,11 @@ export default function HomePage() {
             key={i}
             className={`progress-dot ${activeSection === i ? "active" : ""}`}
             onClick={() => {
-              const targetScroll = [0, 0.2, 0.45, 0.7, 0.9][i];
+              const totalSections = sectionLabels.length;
+              // targetScroll maps 0 to totalSections-1 into 0.0 to 0.9 range
+              // We'll leave a little buffer at the end so it doesn't hit absolute 1.0 if not needed,
+              // but spreading evenly is fine.
+              const targetScroll = i === totalSections - 1 ? 0.99 : (i / totalSections);
               setScrollY(targetScroll);
               setActiveSection(i);
             }}

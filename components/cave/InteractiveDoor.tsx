@@ -12,6 +12,7 @@ interface InteractiveDoorProps {
   color: string;
   doorIndex: number;
   url?: string;
+  geometry?: "cylinder" | "box" | "sphere" | "capsule" | "pyramid" | "door" | string;
 }
 
 /**
@@ -26,6 +27,7 @@ export default function InteractiveDoor({
   color,
   doorIndex,
   url,
+  geometry = "door",
 }: InteractiveDoorProps) {
   const groupRef = useRef<THREE.Group>(null);
   const doorRef = useRef<THREE.Mesh>(null);
@@ -67,8 +69,17 @@ export default function InteractiveDoor({
     /* Smoothly open/close door on hover */
     const targetAngle = hovered ? -0.4 : 0;
     doorAngle.current += (targetAngle - doorAngle.current) * 0.06;
+    
     if (doorRef.current) {
-      doorRef.current.rotation.y = doorAngle.current;
+      if (geometry === "door" || !geometry) {
+        doorRef.current.rotation.y = doorAngle.current;
+      } else {
+        // For other geometries, rotate continuously and scale up slightly on hover
+        doorRef.current.rotation.y += 0.01;
+        doorRef.current.rotation.x += 0.005;
+        const targetScale = hovered ? 1.1 : 1;
+        doorRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.1);
+      }
     }
 
     /* Glow intensity */
@@ -91,53 +102,73 @@ export default function InteractiveDoor({
     />
   );
 
+  const renderCustomGeometry = () => {
+    switch (geometry) {
+      case "box": return <boxGeometry args={[1.5, 1.5, 1.5]} />;
+      case "sphere": return <sphereGeometry args={[1, 32, 32]} />;
+      case "capsule": return <capsuleGeometry args={[0.5, 1, 4, 16]} />;
+      case "pyramid": return <coneGeometry args={[1, 2, 4]} />;
+      case "cylinder": return <cylinderGeometry args={[1, 1, 2, 32]} />;
+      default: return <boxGeometry args={[1.5, 1.5, 1.5]} />;
+    }
+  };
+
+  const isDoor = geometry === "door" || !geometry;
+
   return (
     <group ref={groupRef} position={position} rotation={rotation}>
       {/* ─── Door Frame ─── */}
-      {/* Left frame */}
-      <mesh position={[-1.05, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.08, 0.08, 3, 16]} />
-        <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
-      </mesh>
-      {/* Right frame */}
-      <mesh position={[1.05, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.08, 0.08, 3, 16]} />
-        <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
-      </mesh>
-      {/* Top frame */}
-      <mesh position={[0, 1.55, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.08, 0.08, 2.26, 16]} />
-        <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
-      </mesh>
+      {isDoor && (
+        <>
+          {/* Left frame */}
+          <mesh position={[-1.05, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.08, 0.08, 3, 16]} />
+            <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
+          </mesh>
+          {/* Right frame */}
+          <mesh position={[1.05, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.08, 0.08, 3, 16]} />
+            <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
+          </mesh>
+          {/* Top frame */}
+          <mesh position={[0, 1.55, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.08, 0.08, 2.26, 16]} />
+            <meshStandardMaterial color="#2d354a" roughness={0.3} metalness={0.9} />
+          </mesh>
 
-      {/* ─── Accent line on top ─── */}
-      <mesh position={[0, 1.62, 0.05]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.02, 0.02, 2, 16]} />
-        {accentMaterial}
-      </mesh>
+          {/* ─── Accent line on top ─── */}
+          <mesh position={[0, 1.62, 0.05]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.02, 0.02, 2, 16]} />
+            {accentMaterial}
+          </mesh>
+        </>
+      )}
 
-      {/* ─── Door Panel (hinged from left edge) ─── */}
-      <group position={[-1, 0, 0]}>
+      {/* ─── Main Panel / Figure ─── */}
+      <group position={isDoor ? [-1, 0, 0] : [0, 0, 0]}>
         <mesh
           ref={doorRef}
-          position={[1, 0, 0]}
+          position={isDoor ? [1, 0, 0] : [0, 0, 0]}
           onPointerEnter={handlePointerEnter}
           onPointerLeave={handlePointerLeave}
           onClick={handleClick}
           castShadow
         >
-          <boxGeometry args={[2, 3, 0.04]} />
+          {isDoor ? <boxGeometry args={[2, 3, 0.04]} /> : renderCustomGeometry()}
+          
           <meshStandardMaterial
-            color="#1c2235"
+            color={isDoor ? "#1c2235" : color}
             roughness={0.2}
-            metalness={0.9}
+            metalness={isDoor ? 0.9 : 0.4}
             transparent
             opacity={0.95}
+            emissive={isDoor ? "#000000" : color}
+            emissiveIntensity={isDoor ? 0 : 0.2}
           />
         </mesh>
       </group>
 
-      {/* ─── Light Behind Door ─── */}
+      {/* ─── Light Behind Object ─── */}
       <pointLight
         ref={glowRef}
         position={[0, 0.5, -0.5]}

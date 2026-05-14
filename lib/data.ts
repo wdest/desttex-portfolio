@@ -6,12 +6,15 @@ export interface DoorData {
   color: string;
   url: string;
   order_index: number;
+  geometry?: "cylinder" | "box" | "sphere" | "capsule" | "pyramid";
 }
 
 export const defaultDoors: DoorData[] = [
-  { id: "1", label: "Education", color: "#00f0ff", url: "/education", order_index: 0 },
-  { id: "2", label: "Real Estate", color: "#ff6b35", url: "/real-estate", order_index: 1 },
-  { id: "3", label: "Video Lab", color: "#a855f7", url: "/video-lab", order_index: 2 },
+  { id: "0", label: "About Me", color: "#4d7cff", url: "/about", order_index: 0, geometry: "capsule" },
+  { id: "1", label: "Education", color: "#00f0ff", url: "/education", order_index: 1, geometry: "cylinder" },
+  { id: "2", label: "Real Estate", color: "#ff6b35", url: "/real-estate", order_index: 2, geometry: "box" },
+  { id: "3", label: "Video Lab", color: "#a855f7", url: "/video-lab", order_index: 3, geometry: "sphere" },
+  { id: "4", label: "Contact", color: "#ff00aa", url: "/contact", order_index: 4, geometry: "pyramid" },
 ];
 
 export async function fetchDoors(): Promise<DoorData[]> {

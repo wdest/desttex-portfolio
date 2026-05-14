@@ -119,6 +119,22 @@ export default function AdminDashboard() {
                       className="w-full bg-[#12121a] border border-[#252538] rounded px-3 py-1.5 text-sm focus:border-[#00f0ff] outline-none"
                     />
                   </div>
+
+                  <div>
+                    <label className="block text-xs mb-1">GEOMETRY_TYPE</label>
+                    <select
+                      value={door.geometry || "door"}
+                      onChange={(e) => handleChange(idx, "geometry", e.target.value)}
+                      className="w-full bg-[#12121a] border border-[#252538] rounded px-3 py-1.5 text-sm focus:border-[#00f0ff] outline-none text-white"
+                    >
+                      <option value="door">Door (Default)</option>
+                      <option value="box">Box</option>
+                      <option value="sphere">Sphere</option>
+                      <option value="capsule">Capsule</option>
+                      <option value="cylinder">Cylinder</option>
+                      <option value="pyramid">Pyramid</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             ))}

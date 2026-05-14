@@ -8,6 +8,7 @@ import CaveLighting from "./cave/CaveLighting";
 import CentralDesk from "./cave/CentralDesk";
 import InteractiveDoor from "./cave/InteractiveDoor";
 import PostProcessingEffects from "./cave/PostProcessingEffects";
+import CameraCompanion from "./cave/CameraCompanion";
 import { DoorData } from "@/lib/data";
 
 interface CaveSceneProps {
@@ -34,6 +35,9 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
       <Suspense fallback={null}>
         {/* ─── Cinematic Rail Camera ─── */}
         <CinematicCamera scrollProgress={scrollProgress} />
+        
+        {/* ─── Camera Companion Orb ─── */}
+        <CameraCompanion color={isLight ? "#4d7cff" : "#00f0ff"} />
 
         {/* ─── Fog for Depth ─── */}
         <fog attach="fog" args={[bgColor, 8, 35]} />
@@ -47,13 +51,18 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
         {/* ─── Central Terminal / Desk ─── */}
         <CentralDesk />
 
-        {/* ─── Interactive Doors ─── */}
+        {/* ─── Interactive Doors / Figures ─── */}
         {doors.map((door, i) => {
-          // Calculate positions for a side-by-side layout based on index
-          // 0: left, 1: center, 2: right
-          const xPos = i === 0 ? -3.5 : i === 1 ? 0 : 3.5;
-          const zPos = i === 1 ? -12.5 : -12;
-          const yRot = i === 0 ? 0.2 : i === 1 ? 0 : -0.2;
+          // Dynamic semi-circle arrangement
+          const total = doors.length;
+          const radius = 8.5;
+          const zCenter = -4; // Base center for the arc
+          const angleStep = Math.PI / (total + 1);
+          const angle = Math.PI - (i + 1) * angleStep;
+
+          const xPos = Math.cos(angle) * radius * 1.2; // Stretch slightly on X
+          const zPos = zCenter - Math.sin(angle) * radius;
+          const yRot = -(Math.PI / 2 - angle);
 
           return (
             <InteractiveDoor
@@ -63,6 +72,7 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
               label={door.label}
               color={door.color}
               url={door.url}
+              geometry={door.geometry}
               doorIndex={i % 3} // for decorative elements
             />
           );

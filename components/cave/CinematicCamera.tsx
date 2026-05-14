@@ -25,10 +25,10 @@ export default function CinematicCamera({
         new THREE.Vector3(0, 3, 15),    // Entrance
         new THREE.Vector3(0, 2.5, 8),    // Moving into the hall
         new THREE.Vector3(0, 2, 0),      // Central Hub — desk area
-        new THREE.Vector3(-1.5, 2, -4),  // Viewing education door
-        new THREE.Vector3(0, 2, -6),     // Viewing real estate door
-        new THREE.Vector3(1.5, 2, -4),   // Viewing video lab door
-        new THREE.Vector3(0, 2, -7),     // Closer to the doors
+        new THREE.Vector3(-3, 2, -3),    // Sweeping left towards About/Education
+        new THREE.Vector3(0, 2, -5),     // Center (Real Estate)
+        new THREE.Vector3(3, 2, -3),     // Sweeping right towards Video/Contact
+        new THREE.Vector3(0, 2, -7),     // Closer center view for all
       ],
       false,
       "catmullrom",
@@ -43,10 +43,10 @@ export default function CinematicCamera({
         new THREE.Vector3(0, 1.5, -5),   // Looking into the hall
         new THREE.Vector3(0, 1.5, -5),   // Still looking inward
         new THREE.Vector3(0, 1, -8),     // Looking at the desk
-        new THREE.Vector3(-3.5, 1.5, -12), // Looking at education door
-        new THREE.Vector3(0, 1.5, -12),  // Looking at real estate door
-        new THREE.Vector3(3.5, 1.5, -12), // Looking at video lab door
-        new THREE.Vector3(0, 1.5, -12),  // Looking at center doors
+        new THREE.Vector3(-5, 1.5, -12), // Look left at the arc
+        new THREE.Vector3(0, 1.5, -12),  // Look center
+        new THREE.Vector3(5, 1.5, -12),  // Look right at the arc
+        new THREE.Vector3(0, 1.5, -12),  // Look back at center doors
       ],
       false,
       "catmullrom",
