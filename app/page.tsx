@@ -42,7 +42,7 @@ export default function HomePage() {
     (e: WheelEvent) => {
       e.preventDefault();
       setScrollY((prev) => {
-        const next = Math.max(0, Math.min(prev + e.deltaY * 0.001, 1));
+        const next = Math.max(0, Math.min(prev + e.deltaY * 0.001, 2.5));
         
         // Dynamic section calculation
         // Total sections = 2 (Entrance, Terminal) + number of doors

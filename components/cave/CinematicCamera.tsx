@@ -60,16 +60,23 @@ export default function CinematicCamera({
   useFrame(() => {
     if (!cameraRef.current) return;
 
-    /* Smooth the scroll progress for buttery camera movement */
-    smoothProgress.current +=
-      (scrollProgress - smoothProgress.current) * 0.04;
+    // Clamp progress so camera stops moving forward after 1.0
+    const clampedProgress = Math.min(scrollProgress, 1.0);
 
-    const t = smoothProgress.current;
-    const position = curve.getPointAt(t);
-    const lookAt = lookAtCurve.getPointAt(t);
+    /* Move camera along the curve */
+    const pos = curve.getPointAt(clampedProgress);
+    cameraRef.current.position.lerp(pos, 0.1);
 
-    cameraRef.current.position.copy(position);
-    cameraRef.current.lookAt(lookAt);
+    /* Look at target */
+    const lookAtPos = lookAtCurve.getPointAt(clampedProgress);
+    const targetQuaternion = new THREE.Quaternion().setFromRotationMatrix(
+      new THREE.Matrix4().lookAt(
+        cameraRef.current.position,
+        lookAtPos,
+        new THREE.Vector3(0, 1, 0)
+      )
+    );
+    cameraRef.current.quaternion.slerp(targetQuaternion, 0.1);
 
     /* Subtle breathing/sway effect */
     const time = performance.now() * 0.001;

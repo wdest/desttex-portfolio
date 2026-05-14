@@ -51,37 +51,42 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
         {/* ─── Central Terminal / Desk ─── */}
         <CentralDesk />
 
-        {/* ─── Interactive Doors / Figures ─── */}
-        {doors.map((door, i) => {
-          // Tighter semi-circle arrangement so they all fit on screen
-          const total = doors.length;
-          const radius = 6;
-          const zCenter = -8; // Base center for the arc
-          
-          // Span from 0.75 PI to 0.25 PI (90 degrees total arc)
-          const startAngle = Math.PI * 0.75;
-          const endAngle = Math.PI * 0.25;
-          const angleStep = total > 1 ? (startAngle - endAngle) / (total - 1) : 0;
-          const angle = startAngle - i * angleStep;
+        {/* ─── Interactive Doors / Figures (Carousel) ─── */}
+        <group 
+          position={[0, 0, -8]} 
+          rotation={[0, Math.max(0, scrollProgress - 1) * Math.PI * 0.8, 0]}
+        >
+          {doors.map((door, i) => {
+            // Tighter semi-circle arrangement so they all fit on screen
+            const total = doors.length;
+            const radius = 6;
+            
+            // Span from 0.75 PI to 0.25 PI (90 degrees total arc)
+            const startAngle = Math.PI * 0.75;
+            const endAngle = Math.PI * 0.25;
+            const angleStep = total > 1 ? (startAngle - endAngle) / (total - 1) : 0;
+            const angle = startAngle - i * angleStep;
 
-          const xPos = Math.cos(angle) * radius * 1.8; // Stretch on X to give more breathing room
-          const zPos = zCenter - Math.sin(angle) * radius;
-          const yRot = -(Math.PI / 2 - angle);
+            const xPos = Math.cos(angle) * radius * 1.8; // Stretch on X
+            // Z position is relative to the group's Z=-8
+            const zPos = -Math.sin(angle) * radius;
+            const yRot = -(Math.PI / 2 - angle);
 
-          return (
-            <InteractiveDoor
-              key={door.id}
-              position={[xPos, 1.5, zPos]}
-              rotation={[0, yRot, 0]}
-              label={door.label}
-              color={door.color}
-              url={door.url}
-              geometry={door.geometry}
-              model_url={door.model_url}
-              doorIndex={i % 3} // for decorative elements
-            />
-          );
-        })}
+            return (
+              <InteractiveDoor
+                key={door.id}
+                position={[xPos, 1.5, zPos]}
+                rotation={[0, yRot, 0]}
+                label={door.label}
+                color={door.color}
+                url={door.url}
+                geometry={door.geometry}
+                model_url={door.model_url}
+                doorIndex={i % 3} // for decorative elements
+              />
+            );
+          })}
+        </group>
 
         {/* ─── Post Processing ─── */}
         <PostProcessingEffects />
