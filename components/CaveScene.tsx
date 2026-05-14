@@ -53,14 +53,18 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
 
         {/* ─── Interactive Doors / Figures ─── */}
         {doors.map((door, i) => {
-          // Dynamic semi-circle arrangement
+          // Tighter semi-circle arrangement so they all fit on screen
           const total = doors.length;
-          const radius = 8.5;
-          const zCenter = -4; // Base center for the arc
-          const angleStep = Math.PI / (total + 1);
-          const angle = Math.PI - (i + 1) * angleStep;
+          const radius = 6;
+          const zCenter = -8; // Base center for the arc
+          
+          // Span from 0.75 PI to 0.25 PI (90 degrees total arc)
+          const startAngle = Math.PI * 0.75;
+          const endAngle = Math.PI * 0.25;
+          const angleStep = total > 1 ? (startAngle - endAngle) / (total - 1) : 0;
+          const angle = startAngle - i * angleStep;
 
-          const xPos = Math.cos(angle) * radius * 1.2; // Stretch slightly on X
+          const xPos = Math.cos(angle) * radius * 1.8; // Stretch on X to give more breathing room
           const zPos = zCenter - Math.sin(angle) * radius;
           const yRot = -(Math.PI / 2 - angle);
 
@@ -73,6 +77,7 @@ export default function CaveScene({ scrollProgress, doors, theme = "dark" }: Cav
               color={door.color}
               url={door.url}
               geometry={door.geometry}
+              model_url={door.model_url}
               doorIndex={i % 3} // for decorative elements
             />
           );

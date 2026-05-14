@@ -6,7 +6,8 @@ export interface DoorData {
   color: string;
   url: string;
   order_index: number;
-  geometry?: "cylinder" | "box" | "sphere" | "capsule" | "pyramid";
+  geometry?: "cylinder" | "box" | "sphere" | "capsule" | "pyramid" | "door" | string;
+  model_url?: string;
 }
 
 export const defaultDoors: DoorData[] = [

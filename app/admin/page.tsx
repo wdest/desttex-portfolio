@@ -135,6 +135,17 @@ export default function AdminDashboard() {
                       <option value="pyramid">Pyramid</option>
                     </select>
                   </div>
+
+                  <div>
+                    <label className="block text-xs mb-1">3D_MODEL_URL (.glb/.gltf)</label>
+                    <input
+                      type="text"
+                      placeholder="https://.../model.glb"
+                      value={door.model_url || ""}
+                      onChange={(e) => handleChange(idx, "model_url", e.target.value)}
+                      className="w-full bg-[#12121a] border border-[#252538] rounded px-3 py-1.5 text-sm focus:border-[#00f0ff] outline-none placeholder-[#252538]"
+                    />
+                  </div>
                 </div>
               </div>
             ))}

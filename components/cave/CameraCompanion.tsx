@@ -26,7 +26,7 @@ export default function CameraCompanion({ color = "#00f0ff" }: CameraCompanionPr
     targetPos.applyMatrix4(camera.matrixWorld);
 
     // Smoothly interpolate current position to target position
-    THREE.MathUtils.damp3(meshRef.current.position, targetPos, 4, delta);
+    meshRef.current.position.lerp(targetPos, 4 * delta);
 
     // Add a floating bobbing effect
     const time = state.clock.elapsedTime;

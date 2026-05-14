@@ -13,6 +13,16 @@ interface InteractiveDoorProps {
   doorIndex: number;
   url?: string;
   geometry?: "cylinder" | "box" | "sphere" | "capsule" | "pyramid" | "door" | string;
+  model_url?: string;
+}
+
+// Sub-component to load GLB models safely
+import { useGLTF } from "@react-three/drei";
+function CustomModel({ url }: { url: string }) {
+  const { scene } = useGLTF(url);
+  // Clone to allow multiple instances of the same model without conflict
+  const clonedScene = scene.clone();
+  return <primitive object={clonedScene} scale={0.5} position={[0, -1, 0]} />;
 }
 
 /**
@@ -28,6 +38,7 @@ export default function InteractiveDoor({
   doorIndex,
   url,
   geometry = "door",
+  model_url,
 }: InteractiveDoorProps) {
   const groupRef = useRef<THREE.Group>(null);
   const doorRef = useRef<THREE.Mesh>(null);
@@ -154,7 +165,13 @@ export default function InteractiveDoor({
           onClick={handleClick}
           castShadow
         >
-          {isDoor ? <boxGeometry args={[2, 3, 0.04]} /> : renderCustomGeometry()}
+          {model_url && model_url.trim() !== "" ? (
+            <CustomModel url={model_url} />
+          ) : isDoor ? (
+            <boxGeometry args={[2, 3, 0.04]} />
+          ) : (
+            renderCustomGeometry()
+          )}
           
           <meshStandardMaterial
             color={isDoor ? "#1c2235" : color}
